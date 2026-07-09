@@ -1091,7 +1091,19 @@ table{
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/hovslager/config.js?v=keep-existing"></script>
+  <script src="js/hovslager/config.js?v=krise-firmaid-fix"></script>
+  <script>
+  // Fallback dersom appen hostes fra et annet nivå enn forventet.
+  (function(){
+    if(window.supabaseClient || !window.supabase || typeof window.supabase.createClient !== 'function') return;
+    const SUPABASE_URL = "https://pxlbrywowphkczkehmee.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_tluvA83iCcKfmgfXetvz5g_farKpCTS";
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storage:window.localStorage }
+    });
+    console.warn('Bruker innebygd Supabase fallback-konfig.');
+  })();
+  </script>
   <script>
 (function(){
   'use strict';
@@ -1610,6 +1622,81 @@ table{
     bindReadLastJobbButton();
   }
 
+  const KRISE_FIRMA_ID = '441fee94-6af6-4090-ba27-dceed27d5a9a';
+
+  async function countRowsForFirmaId(firmaId){
+    if(!firmaId || !app.sb) return 0;
+    let total = 0;
+    for(const table of ['hov_kunder','hov_hester','hov_jobber','hov_priser']){
+      try{
+        const r = await app.sb.from(table).select('id', { count:'exact', head:true }).eq('firma_id', firmaId);
+        if(!r.error && typeof r.count === 'number') total += r.count;
+      }catch(e){ console.warn('Klarte ikke telle '+table, e); }
+    }
+    return total;
+  }
+
+  async function readFirmaById(firmaId){
+    if(!firmaId || !app.sb) return null;
+    try{
+      const r = await app.sb.from('hov_firma').select('*').eq('id', firmaId).maybeSingle();
+      if(r.error && r.error.code !== 'PGRST116') console.warn('Kunne ikke lese hov_firma '+firmaId, r.error);
+      return r.data || null;
+    }catch(e){ console.warn('Kunne ikke lese hov_firma '+firmaId, e); return null; }
+  }
+
+  async function findVisibleFirmaWithData(currentFirma, profile, email){
+    const byId = new Map();
+    const add = f => { if(f && f.id) byId.set(String(f.id), f); };
+    add(currentFirma);
+    add(await readFirmaById(KRISE_FIRMA_ID));
+    try{
+      if(profile?.firma_id) add(await readFirmaById(profile.firma_id));
+    }catch(_){ }
+    try{
+      const r = await app.sb.from('hov_firma').select('*').eq('auth_user_id', app.user.id).limit(50);
+      (r.data||[]).forEach(add);
+    }catch(_){ }
+    try{
+      if(email){
+        const r = await app.sb.from('hov_firma').select('*').ilike('epost', email).limit(50);
+        (r.data||[]).forEach(add);
+      }
+    }catch(_){ }
+
+    let best = null;
+    let bestCount = -1;
+    for(const f of byId.values()){
+      const c = await countRowsForFirmaId(f.id);
+      if(String(f.id) === KRISE_FIRMA_ID && c > 0){
+        best = f; bestCount = c; break;
+      }
+      if(c > bestCount){ best = f; bestCount = c; }
+    }
+    if(best && currentFirma?.id && String(best.id)!==String(currentFirma.id)){
+      console.warn('Bytter aktivt firma til firma med synlige data', {fra:currentFirma.id, til:best.id, rader:bestCount});
+      msg('dashMsg','Fant eksisterende data på firma-ID '+best.id+'. Bruker dette firmaet.','ok');
+    }
+    return best || currentFirma || null;
+  }
+
+  async function repairProfileFirmaId(firmaId, email){
+    if(!firmaId || !app.user?.id || !app.sb) return;
+    try{
+      await app.sb.from('hov_firma').update({ auth_user_id: app.user.id, epost: email || app.user.email || null }).eq('id', firmaId);
+    }catch(e){ console.warn('Kunne ikke sette auth_user_id på firma', e); }
+    try{
+      const r = await app.sb.from('hov_profiles').upsert({
+        auth_user_id: app.user.id,
+        firma_id: firmaId,
+        rolle: app.role || 'hovslager',
+        epost: email || app.user.email || null
+      }, { onConflict:'auth_user_id' }).select('*').single();
+      if(!r.error && r.data){ app.profile = r.data; app.role = r.data.rolle || app.role || 'hovslager'; app.isSysadm = app.role === 'sysadm'; }
+      if(r.error) console.warn('Kunne ikke oppdatere hov_profiles automatisk', r.error);
+    }catch(e){ console.warn('Kunne ikke oppdatere hov_profiles automatisk', e); }
+  }
+
   async function ensureFirma(){
     const email = app.user?.email || '';
 
@@ -1651,10 +1738,11 @@ table{
       firma = r.data || null;
     }
     if(!firma){
-      const payload = { navn:standardFirmaNavnForEpost(email), epost:email, auth_user_id:app.user.id };
-      const r = await app.sb.from('hov_firma').insert(payload).select('*').single();
-      if(r.error){ msg('dashMsg','Kunne ikke opprette firma: '+r.error.message,'err'); return; }
-      firma = r.data;
+      firma = await readFirmaById(KRISE_FIRMA_ID);
+    }
+    if(!firma){
+      msg('dashMsg','Fant ikke firma for brukeren. Ingen nytt tomt firma ble opprettet automatisk, for å unngå at eksisterende data skjules. Kjør SQL-fiksen som følger med ZIP-en.','err');
+      return;
     } else if(!firma.auth_user_id) {
       const r = await app.sb.from('hov_firma').update({auth_user_id:app.user.id, epost:firma.epost||email}).eq('id', firma.id).select('*').single();
       if(!r.error) firma = r.data;
@@ -1672,6 +1760,10 @@ table{
         if(!r.error){ app.profile = r.data; app.role = r.data.rolle || 'hovslager'; app.isSysadm = app.role === 'sysadm'; }
       }catch(e){ console.warn('Kunne ikke opprette profil automatisk', e); }
     }
+
+    firma = await findVisibleFirmaWithData(firma, profile, email);
+    if(!firma?.id){ msg('dashMsg','Fant ikke tilgjengelig firma med data. Kjør SQL-fiksen som følger med ZIP-en.','err'); return; }
+    await repairProfileFirmaId(firma.id, email);
 
     app.firma=firma; app.firmaId=firma.id;
     if(!app.isSysadm){
@@ -1712,16 +1804,19 @@ table{
   }
 
   async function loadAll(){
-    if(!app.firmaId) return;
-    msg('dashMsg','Laster data...');
+    if(!app.firmaId){ msg('dashMsg','Mangler firma-ID. Data kan ikke lastes.','err'); return; }
+    msg('dashMsg','Laster data for firma '+app.firmaId+' ...');
     await Promise.all([loadKunder(), loadHester(), loadJobber(), loadFakturaer(), loadKreditnotaer(), loadPriser()]);
-    renderAll(); msg('dashMsg','Data oppdatert.','ok');
+    renderAll();
+    const counts = {kunder:(app.data.kunder||[]).length, hester:(app.data.hester||[]).length, jobber:(app.data.jobber||[]).length, priser:(app.data.priser||[]).length};
+    const type = (counts.kunder+counts.hester+counts.jobber+counts.priser) ? 'ok' : 'err';
+    msg('dashMsg',`Data oppdatert for firma ${app.firmaId}. Kunder: ${counts.kunder}, Hester: ${counts.hester}, Jobber: ${counts.jobber}, Priser: ${counts.priser}.`+(type==='err'?' Hvis dette er 0, kjør SQL-fiksen i ZIP-en: brukerprofil/RLS peker fortsatt til feil firma.':''), type);
   }
   async function selectTable(table, order){
     let q = app.sb.from(table).select('*').eq('firma_id', app.firmaId);
     if(order) q=q.order(order,{ascending:false});
     const {data,error}=await q;
-    if(error){ console.error(table,error); return []; }
+    if(error){ console.error(table,error); msg('dashMsg',`Feil ved lasting av ${table}: ${error.message}. Aktiv firma_id: ${app.firmaId}`,'err'); return []; }
     return data||[];
   }
   async function loadKunder(){ app.data.kunder = await selectTable('hov_kunder','created_at'); fillKundeSelects(); renderKunder(); }
@@ -1733,7 +1828,7 @@ table{
     let q = app.sb.from('hov_priser').select('*').limit(500);
     if(app.firmaId) q = q.or(`firma_id.eq.${app.firmaId},firma_id.is.null`);
     const {data,error}=await q;
-    if(error){ console.error('hov_priser', error); app.data.priser = []; fillJobbTypeSelect(); return; }
+    if(error){ console.error('hov_priser', error); msg('dashMsg','Feil ved lasting av hov_priser: '+error.message+'. Aktiv firma_id: '+app.firmaId,'err'); app.data.priser = []; fillJobbTypeSelect(); return; }
     app.data.priser = data || [];
     fillJobbTypeSelect();
   }

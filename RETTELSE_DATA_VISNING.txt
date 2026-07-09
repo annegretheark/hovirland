@@ -1,0 +1,26 @@
+Strukturert rettelse 2026-07-09
+
+Funn:
+1. bruker/index.html er brukerveiledning og skal ikke endres. Den er tilbakeført og er ikke en del av denne patchen.
+2. Tidligere patcher hadde endringer i bruker/index.html, index_only.js og js/hovslager/hov-clean-app.js. Disse er fjernet/tilbakeført.
+3. Hovedappen startes fra index.html i rot. Der var Supabase config lastet med feil relativ sti:
+   ../js/hovslager/config.js
+   Fra rot peker dette ett nivå over prosjektet, og config kan dermed ikke lastes riktig.
+4. Når Supabase-klienten ikke lastes riktig, får appen ingen databaseforbindelse og data vises ikke.
+
+Rettet:
+- index.html laster nå: js/hovslager/config.js?v=20260709-datafix
+- Feilmelding i index.html peker nå til riktig sti.
+
+Endret fil:
+- index.html
+
+Ikke endret:
+- bruker/index.html
+- index_only.js
+- js/hovslager/hov-clean-app.js
+- database/data
+
+Etter opplasting:
+- Tøm nettlesercache / hard refresh.
+- Hvis appen er installert som PWA, lukk den helt og åpne igjen, eventuelt avinstaller/installer på nytt hvis gammel cache fortsatt brukes.
