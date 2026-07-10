@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Brukerveiledning – HovslagerSystem</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#111827;--soft:#1f2937;--text:#f8fafc;--muted:#b4c0d0;--accent:#d6a84f;--border:#334155;--ok:#22c55e}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#0f172a,#111827);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6}
+    a{color:var(--accent)}.wrap{max-width:1100px;margin:auto;padding:18px}.hero,.card{background:rgba(17,24,39,.95);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+    .hero{padding:28px;margin:10px 0 18px}.hero h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,3rem)}.hero p{margin:6px 0;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 15px;border-radius:11px;text-decoration:none;font-weight:800;background:var(--accent);color:#111827}.btn.secondary{background:#334155;color:white}
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}.nav{position:sticky;top:12px;align-self:start;padding:16px}.nav a{display:block;padding:9px 11px;margin:3px 0;border-radius:9px;text-decoration:none;color:var(--text)}.nav a:hover{background:var(--soft)}
+    main{min-width:0}.card{padding:22px;margin:0 0 18px;scroll-margin-top:15px}.card h2{margin-top:0}.step{display:grid;grid-template-columns:42px 1fr;gap:12px;margin:16px 0}.num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#111827;font-weight:900}.tip{border-left:4px solid var(--accent);padding:10px 14px;background:#0b1220;border-radius:0 10px 10px 0}.ok{border-left-color:var(--ok)}
+    figure{margin:18px 0;background:#0b1220;border:1px solid var(--border);border-radius:14px;padding:10px}figure img{display:block;width:100%;height:auto;border-radius:10px}figcaption{color:var(--muted);font-size:.92rem;padding:8px 4px 2px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mini{background:#0b1220;border:1px solid var(--border);border-radius:12px;padding:14px}.mini h3{margin-top:0}.muted{color:var(--muted)}code{background:#0b1220;border:1px solid var(--border);padding:2px 6px;border-radius:6px}
+    footer{text-align:center;color:var(--muted);padding:22px}
+    @media(max-width:820px){.layout{display:block}.nav{position:static;margin-bottom:18px}.grid{grid-template-columns:1fr}.wrap{padding:10px}.card,.hero{padding:16px}}
+    @media print{body{background:white;color:black}.nav,.actions{display:none}.hero,.card{box-shadow:none;border:1px solid #bbb;background:white}.layout{display:block}a{color:black}figure{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="muted">HovslagerSystem</div>
+    <h1>Brukerveiledning</h1>
+    <p>En enkel veiledning for registrering av kunder, hester, jobber, bilder og fakturaer.</p>
+    <div class="actions"><a class="btn" href="/">Tilbake til innlogging</a><a class="btn secondary" href="#hurtigstart">Start veiledningen</a></div>
+  </header>
+
+  <div class="layout">
+    <nav class="card nav" aria-label="Innhold">
+      <strong>Innhold</strong>
+      <a href="#hurtigstart">1. Hurtigstart</a>
+      <a href="#ny-jobb">2. Registrer ny jobb</a>
+      <a href="#kunder-hester">3. Kunder og hester</a>
+      <a href="#jobbliste">4. Jobbliste og status</a>
+      <a href="#bilder">5. Bilder</a>
+      <a href="#faktura">6. Faktura</a>
+      <a href="#backup">7. Backup og hjelp</a>
+    </nav>
+
+    <main>
+      <section id="hurtigstart" class="card">
+        <h2>1. Hurtigstart</h2>
+        <div class="step"><div class="num">1</div><div><strong>Logg inn</strong><br><span class="muted">Bruk e-postadressen og passordet du har fått.</span></div></div>
+        <div class="step"><div class="num">2</div><div><strong>Opprett kunde og hest</strong><br><span class="muted">Legg inn kunde først, og koble deretter hesten til kunden.</span></div></div>
+        <div class="step"><div class="num">3</div><div><strong>Registrer jobben</strong><br><span class="muted">Bruk tale eller skriv inn jobben manuelt.</span></div></div>
+        <div class="step"><div class="num">4</div><div><strong>Kontroller og fakturer</strong><br><span class="muted">Åpne jobben i jobblisten, kontroller beløpene og opprett faktura.</span></div></div>
+        <div class="tip ok"><strong>Tips:</strong> På mobil kan du legge nettsiden til på startskjermen for raskere tilgang.</div>
+      </section>
+
+      <section id="ny-jobb" class="card">
+        <h2>2. Registrer ny jobb</h2>
+        <p>Åpne fanen <strong>Jobber</strong> og velg <strong>Snakk inn eller skriv inn ny jobb</strong>.</p>
+        <div class="grid">
+          <div class="mini"><h3>Med tale</h3><p>Trykk på mikrofonknappen og si for eksempel: <em>«Skodde Jack, kjørte 18 kilometer»</em>. Kontroller feltene før du lagrer.</p></div>
+          <div class="mini"><h3>Manuelt</h3><p>Velg kunde, hest og jobbtype. Legg inn kilometer, pris, varer og beskrivelse ved behov.</p></div>
+        </div>
+        <figure><img src="bruker/bilder/01-snakk-inn-jobb-ta-bilde.jpeg" alt="Skjermbilde som viser registrering av jobb med tale"><figcaption>Start en ny jobb med tale eller tekst.</figcaption></figure>
+        <figure><img src="bruker/bilder/02-velg-bilde-etter-tale.jpeg" alt="Skjermbilde som viser valg av bilde etter registrering"><figcaption>Legg til bilder etter at jobben er lest inn.</figcaption></figure>
+        <div class="tip"><strong>Kontroller alltid:</strong> dato, kunde, hest, jobbtype, kilometer og beløp før du trykker <strong>Lagre jobb</strong>.</div>
+      </section>
+
+      <section id="kunder-hester" class="card">
+        <h2>3. Kunder og hester</h2>
+        <p>Opprett kunden før du oppretter hesten. Hesten må knyttes til riktig kunde for å vises riktig i jobber og fakturaer.</p>
+        <div class="step"><div class="num">1</div><div>Gå til <strong>Kunder</strong>, velg <strong>Ny kunde</strong>, fyll ut informasjon og lagre.</div></div>
+        <div class="step"><div class="num">2</div><div>Gå til <strong>Hester</strong>, velg kunden, skriv inn hestens navn og lagre.</div></div>
+        <figure><img src="bruker/bilder/03-velg-kunde-manuell-jobb.jpeg" alt="Skjermbilde som viser valg av kunde ved manuell jobb"><figcaption>Velg riktig kunde og hest når en jobb registreres manuelt.</figcaption></figure>
+      </section>
+
+      <section id="jobbliste" class="card">
+        <h2>4. Jobbliste og status</h2>
+        <p>I jobblisten ser du registrerte jobber, dato, kunde, hest, jobbtype, totalbeløp, bilder og fakturastatus.</p>
+        <div class="step"><div class="num">1</div><div>Trykk på en jobb i listen for å åpne den.</div></div>
+        <div class="step"><div class="num">2</div><div>Velg <strong>Rediger jobb</strong> for å gjøre endringer.</div></div>
+        <div class="step"><div class="num">3</div><div>Lagre endringene. Fakturerte jobber bør normalt ikke endres uten at fakturaen også kontrolleres.</div></div>
+        <figure><img src="bruker/bilder/04-jobbliste-og-status.jpeg" alt="Skjermbilde av jobbliste med status"><figcaption>Jobblisten viser både jobbdetaljer og fakturastatus.</figcaption></figure>
+      </section>
+
+      <section id="bilder" class="card">
+        <h2>5. Legg til bilder</h2>
+        <p>Åpne jobben, velg dato for bildene og trykk på bildefeltet. Du kan velge flere bilder samtidig.</p>
+        <figure><img src="bruker/bilder/05-legg-til-bilde-pa-jobb.jpeg" alt="Skjermbilde som viser hvordan man legger til bilde på en jobb"><figcaption>Bilder lagres sammen med jobben og valgt bildedato.</figcaption></figure>
+        <div class="tip"><strong>God praksis:</strong> Ta tydelige bilder før og etter arbeidet. Kontroller at bildene vises i forhåndsvisningen før du lagrer.</div>
+      </section>
+
+      <section id="faktura" class="card">
+        <h2>6. Opprett og følg opp faktura</h2>
+        <div class="step"><div class="num">1</div><div>Gå til fakturaoversikten og finn en jobb som står som <strong>Ikke fakturert</strong>.</div></div>
+        <div class="step"><div class="num">2</div><div>Velg <strong>Forhåndsvis</strong> og kontroller kunde, arbeid, varer, kilometer og total.</div></div>
+        <div class="step"><div class="num">3</div><div>Velg <strong>Lag faktura</strong>. Etter betaling kan fakturaen markeres som betalt.</div></div>
+        <p class="muted">Bruk funksjonene for purring eller kreditnota dersom det er nødvendig. Kontroller alltid firmaopplysninger og fakturanummer.</p>
+      </section>
+
+      <section id="backup" class="card">
+        <h2>7. Backup og hjelp</h2>
+        <p>Ta jevnlig backup fra firmaoppsettet. En backup kan inneholde kunder, hester, jobber, fakturaer, priser, firmaopplysninger og bilder.</p>
+        <div class="tip"><strong>Ved problemer:</strong> Oppdater siden, kontroller internettforbindelsen og prøv å logge inn på nytt. Noter hva du gjorde og hvilken feilmelding som vises.</div>
+        <p><strong>Nettside:</strong> <code>hov.rettilomma.com</code></p>
+      </section>
+    </main>
+  </div>
+  <footer>Brukerveiledning for HovslagerSystem</footer>
+</div>
+</body>
+</html>
